@@ -639,6 +639,61 @@
     @keyframes grad-angle { to { --grad-angle:360deg; } }
     @keyframes shimmer { to { rotate:360deg; } }
     @keyframes breathe { from, to { scale:1; } 50% { scale:1.2; } }
+
+    /* ===================================================================
+       MOBILE — phone-only overrides (≤640px).
+       Everything here is scoped inside the media query, so the desktop /
+       laptop layout above is completely unaffected.
+       =================================================================== */
+    @media (max-width:640px){
+      html, body { overflow-x:hidden; }            /* no accidental sideways scroll */
+      .wrap { padding:16px 13px 48px; }            /* tighter page gutters */
+
+      /* ---- start hero ---- */
+      .hero { min-height:76vh; padding:30px 10px; }
+      .hero-title { font-size:clamp(30px,12vw,50px); }   /* keep "Title Window" on-screen */
+      .hero-meta { font-size:11px; }
+      .console .body { padding:24px 18px 28px; }   /* legacy console, if ever shown */
+
+      /* ---- draft: on-the-clock ---- */
+      .clockx { padding:32px 0 28px; margin:8px 0 24px; }
+      .clockmeta { font-size:12px; }
+
+      /* ---- draft board header: stack title / search / filters ----
+         (removes the 480px min-width search box that caused overflow) */
+      .bb-head { grid-template-columns:1fr; gap:12px; padding:14px 12px; text-align:center; }
+      .bb-title { font-size:24px; white-space:normal; }
+      .bb-head .search-wrap { min-width:0; width:100%; left:0; }
+      .bb-filters { justify-content:center; flex-wrap:wrap; }
+      .bigboard { padding:6px 10px 12px; }
+
+      /* ---- tables (results power rankings) ---- */
+      thead th, tbody td { padding:8px 8px; }
+      tbody td { font-size:13px; }
+
+      /* ---- cap panel ---- */
+      .capbody { flex-wrap:wrap; }
+
+      /* ---- results banner ---- */
+      .banner { padding:20px 18px; }
+      .banner .r { font-size:24px; }
+
+      /* ---- set-your-lineup ---- */
+      .aether { padding:24px 0; gap:14px; }
+      .ae-desc, .ae-stats { padding:0 6px; }
+
+      /* ---- final screen ---- */
+      .fs-head { padding:12px 14px; }
+      .fs-brand { font-size:15px; margin-left:0; }
+      .fs-foot { padding:9px 12px; font-size:8px; }
+      .fs-body { padding:0 20px; }
+      .fs-block { max-width:none; }
+      .fs-desc { font-size:13px; }
+      /* outcome art: center it dimly BEHIND the (centered) text instead of
+         overlapping it on the left */
+      .fs-art { left:50%; top:50%; transform:translate(-50%,-50%);
+        max-width:90%; max-height:64vh; opacity:.22; z-index:2; }
+    }
   </style>
 </head>
 <body>
