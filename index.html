@@ -593,6 +593,10 @@
     .lbig-arch { font-family:var(--mono); font-size:10.5px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.02em; }
     .lbig.drop-ok { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent-soft) inset; }
     .lbig .cnr { width:13px; height:13px; border-color:var(--red-light); filter:drop-shadow(0 0 3px rgba(224,98,92,.5)); }
+    /* tap-to-move (touch devices): the currently picked-up player */
+    .lbig.tap-selected, .rlist.lineup .rslot.tap-selected {
+      border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft) inset, 0 0 16px -2px rgba(147,229,171,.6);
+    }
     @media (max-width:680px){ .ae-lineup-big { grid-template-columns:1fr; } }
     .ae-stats { display:flex; gap:26px; flex-wrap:wrap; justify-content:center; font-family:var(--mono); font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--orange); }
     .ae-stats b { color:var(--red-light); font-weight:700; margin-left:7px; }
@@ -1315,6 +1319,38 @@
       drop: function (slot, e) { e.preventDefault(); var from = UI.dragFrom; UI.dragFrom = null; markDroppable(null, false); if (from && moveLineup(from, slot)) rerenderLineup(); },
       end: function () { UI.dragFrom = null; markDroppable(null, false); }
     };
+
+    // ---- Tap-to-move lineup editing (touch devices only; desktop keeps drag-and-drop) ----
+    // Phones can't drag, so: tap a player to pick them up (valid destinations highlight),
+    // then tap a slot to move/swap. moveLineup() already blocks ineligible positions.
+    var IS_TOUCH = !!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+    if (IS_TOUCH) {
+      var clearTapSel = function () {
+        UI.tapFrom = null;
+        markDroppable(null, false);
+        Array.prototype.forEach.call(document.querySelectorAll(".tap-selected"), function (el) { el.classList.remove("tap-selected"); });
+      };
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest ? e.target.closest("[data-slot]") : null;
+        if (!el) { if (UI.tapFrom) clearTapSel(); return; }   // tap elsewhere = cancel
+        var slot = el.getAttribute("data-slot");
+        if (!UI.tapFrom) {                                     // first tap: pick up a player
+          var p = lineupAt(slot);
+          if (!p) return;                                      // empty slot — nothing to pick up
+          UI.tapFrom = slot;
+          el.classList.add("tap-selected");
+          markDroppable(p, true);                              // light up legal destinations
+          return;
+        }
+        if (slot === UI.tapFrom) { clearTapSel(); return; }    // tap same player = put back
+        if (moveLineup(UI.tapFrom, slot)) {                    // valid move/swap
+          UI.tapFrom = null;
+          rerenderLineup();                                    // re-render wipes the highlights
+        }
+        // else: ineligible position — keep the player selected so they can tap a valid slot
+      });
+    }
+
     showStart();
   })();
   </script>
