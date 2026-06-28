@@ -1,0 +1,13 @@
+# scraper caches (regenerable via fetch-stats.js)
+.cache_*.html
+
+# editor backup
+index.backup.html
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# local agent / design-skill tooling (not part of the website)
+.claude/
+.impeccable
